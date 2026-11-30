@@ -97,7 +97,7 @@
     if (!canvas || !title || !shell) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     let w = 0, h = 0, raf = 0, points = [], phase = 0, lastText = '';
     let ro;
 
@@ -177,8 +177,21 @@
       });
     }
 
-    function animate() {
+    let lastParticlePaint = 0;
+    let particleVisible = true;
+    const visibilityObserver = new IntersectionObserver(entries => {
+      particleVisible = entries[0]?.isIntersecting ?? false;
+      if (particleVisible && !document.hidden && !reduce.matches && !raf) raf = requestAnimationFrame(animate);
+      if (!particleVisible && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { rootMargin: '100px' });
+    visibilityObserver.observe(shell);
+
+    function animate(time = 0) {
+      raf = 0;
       if (reduce.matches) { drawStatic(); return; }
+      if (!particleVisible || document.hidden) return;
+      if (time && time - lastParticlePaint < 42) { raf=requestAnimationFrame(animate); return; }
+      lastParticlePaint = time;
       ctx.clearRect(0, 0, w, h);
       phase += 0.012;
       for (const p of points) {
@@ -213,10 +226,10 @@
     });
     ro.observe(shell);
     buildTargets();
-    if (!reduce.matches) animate();
+    if (!reduce.matches && particleVisible) raf = requestAnimationFrame(animate);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(raf);
-      else if (!reduce.matches) animate();
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!reduce.matches && particleVisible && !raf) raf = requestAnimationFrame(animate);
     });
   }
 

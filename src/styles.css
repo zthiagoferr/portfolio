@@ -452,3 +452,13 @@ html[data-theme="light"] .flip-card-hint{background:#fff;color:#444;border-color
 .curso-acoes-padronizadas{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin-top:auto;padding-top:17px}
 .curso-acoes-padronizadas .curso-validar{display:flex;align-items:center;justify-content:center;width:100%;max-width:none;min-height:40px;box-sizing:border-box;text-align:center;white-space:normal;line-height:1.35;padding:10px 12px;font-size:12px}
 .curso-acoes-padronizadas .curso-pdf-pendente{opacity:.48;cursor:not-allowed;pointer-events:none}
+
+/* PERF-60-V1 */
+/* Mantém textura cinematográfica, mas evita repintá-la a cada poucos frames. */
+.cinematic-grain { animation: none !important; }
+/* Reduz o custo de desfoques que permanecem visíveis durante a rolagem. */
+.command-launcher { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (max-width: 720px) {
+  .cinematic-volumetric::before, .cinematic-volumetric::after { filter: none; opacity: .65; }
+  .floating-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -43,14 +43,14 @@
   let w=0,h=0,raf=0,last=0,phase=0,visible=!document.hidden;
   function resize(){
     w=innerWidth;h=innerHeight;
-    const dpr=Math.min(devicePixelRatio||1,1.5);
+    const dpr=Math.min(devicePixelRatio||1,1.0);
     ribbon.width=Math.round(w*dpr);ribbon.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
   }
   function render(time){
     if(!visible||reduced.matches){raf=0;return}
     raf=requestAnimationFrame(render);
-    if(time-last<42)return;
+    if(time-last<55)return;
     const dt=Math.min(65,time-last||42);last=time;phase+=dt*.0001;
     ctx.clearRect(0,0,w,h);
     const count=w<700?2:4;
